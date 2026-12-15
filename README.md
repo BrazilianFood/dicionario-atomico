@@ -84,16 +84,19 @@ https://raw.githubusercontent.com/BrazilianFood/dicionario-atomico/main/versoes/
 - **Dois itens têm o mesmo nome. Pode?** Pode. O `id` resolve a identidade; nos índices, mostre o tipo ou a categoria ao lado do nome.
 - **Preciso guardar tudo num único JSON?** Não. Uma entrada por arquivo é conforme; o que se verifica é o export.
 - **Meu sistema tem plugins.** Declare no universo o que fica de fora e por quê.
-- **O verificador deu erro de caractere desconhecido (VF8).** O protocolo fixa o Unicode 18.0, mas o verificador normaliza com o `unicodedata` do Python, que acompanha a versão do Python (o 3.13 usa o Unicode 15.1). Se um `id` ou um `alvo` tiver um caractere mais novo que o seu Python, use um Python mais novo.
+- **Qual Python devo usar?** Qualquer um a partir do 3.8, de preferência o mais novo que você tiver. O verificador usa a tabela do Unicode do próprio Python, que muda com a versão: o 3.13, por exemplo, usa a 15.1. Se um alvo, um item do inventário ou um id tiver um caractere mais novo que essa tabela, o resultado é **erro do verificador (código 2)**, nunca um resultado errado (VF8). A saída é usar um Python mais novo. Para ver a versão do Unicode do seu Python: `python -c "import unicodedata; print(unicodedata.unidata_version)"`
 - **O verificador quebrou no Windows.** Use o da versão atual. Os da 0.3 e da 0.4 precisam de `python -X utf8` (ver Compatibilidade).
 
 ## Quem adota
 
-| Sistema | Versão | Perfil | Export |
-|---|---|---|---|
-| [ReproDoctor](https://github.com/BrazilianFood/ReproDoctor) | 0.4 | Vivo + M-SUC | [`dicionario.json`](https://github.com/BrazilianFood/ReproDoctor/blob/main/docs/dicionario/dicionario.json) |
+| Sistema | Versão | Perfil | Situação | Relato |
+|---|---|---|---|---|
+| [ReproDoctor](https://github.com/BrazilianFood/ReproDoctor) | 0.4 | Vivo + M-SUC | conforme ([export](https://github.com/BrazilianFood/ReproDoctor/blob/main/docs/dicionario/dicionario.json)) | [#22](https://github.com/BrazilianFood/BrazilianFood/issues/22) |
+| [Coxinha de Frango](https://github.com/BrazilianFood/BrazilianFood/tree/main/coxinha-de-frango) | 0.5 | Vivo + M-FLX | em adoção, cobertura de 94% ([export](https://github.com/BrazilianFood/BrazilianFood/blob/main/coxinha-de-frango/docs/dicionario-atomico/coxinha.json)) | [#25](https://github.com/BrazilianFood/BrazilianFood/issues/25) |
 
-Adotou? Abra uma issue com o link do seu export.
+São duas portas de entrada: um sistema que adotou o protocolo do zero, e o sistema em que o Dicionário nasceu, medido contra ele depois.
+
+Adotou? Abra uma [issue](https://github.com/BrazilianFood/dicionario-atomico/issues) com o link do seu export.
 
 ## Licença
 
