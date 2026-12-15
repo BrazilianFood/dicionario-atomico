@@ -4,9 +4,112 @@
 >
 > *Lema: "A essência máxima é a liberdade máxima".*
 
-Este é o espaço de trabalho do protocolo: as versões, o estudo que levou de uma à outra e as ferramentas que acompanham cada versão. Até a 0.3, o protocolo se chamava Protocolo do Dicionário; o nome oficial foi decidido na issue #20, e a pasta manteve o nome antigo para não quebrar os endereços já publicados.
+**Versão atual: [0.5](versoes/0.5/protocolo.md)** · Licença: texto em [CC BY 4.0](LICENSE-CC-BY-4.0), código em [MIT](LICENSE) · Adotado por: [ReproDoctor](https://github.com/BrazilianFood/ReproDoctor) · Propostas: [issues](https://github.com/BrazilianFood/dicionario-atomico/issues)
 
-## Conteúdo
+## Por que adotar
+
+A documentação costuma mentir de três jeitos: descreve o que não existe mais, esquece o que passou a existir e quebra as ligações quando algo muda de nome. O Dicionário Atômico fecha essas três portas com quatro regras verificáveis:
+
+| Regra | O que garante |
+|---|---|
+| **A1 · Entrada** | Toda coisa documentada tem `id`, `nome`, `resumo` e `alvo` |
+| **A2 · Identidade perene** | O `id` nunca muda, nunca é apagado e nunca é reaproveitado |
+| **A3 · Ligação** | Toda referência `[[id]]` leva a uma entrada que existe |
+| **A4 · Completude** | Tudo o que o sistema declara existir tem entrada, e nada além disso |
+
+O verificador confere as quatro regras e devolve 0, 1 ou 2, então pode ser uma etapa de integração contínua: se a documentação ficar para trás, o build falha.
+
+## Um dicionário em 15 linhas
+
+```json
+{
+  "protocolo": "dicionario-atomico/0.5",
+  "universo": {
+    "descricao": "Comandos públicos do aplicativo",
+    "inventario": ["comando#tocar", "comando#pausar"]
+  },
+  "entradas": [
+    { "id": "k7f2q9w3mx", "nome": "Tocar", "alvo": "comando#tocar",
+      "resumo": "Começa a reprodução. O contrário de [[p3x9m4c8tz|Pausar]]." },
+    { "id": "p3x9m4c8tz", "nome": "Pausar", "alvo": "comando#pausar",
+      "resumo": "Interrompe a reprodução sem perder a posição." }
+  ]
+}
+```
+
+O `id` não tem significado; o `alvo` diz onde a coisa está. Se `tocar` mudar de nome, muda o `alvo`, e o `id` continua valendo, junto com todas as ligações para ele. Um exemplo maior está em [`versoes/0.5/exemplo.json`](versoes/0.5/exemplo.json).
+
+## Adote em 3 passos
+
+1. **Declare o universo.** Diga o que o dicionário cobre (`universo.descricao`) e gere a lista concreta (`universo.inventario`), de preferência a partir do código. Partes que só existem em tempo de execução, como plugins, podem ficar de fora, desde que a descrição diga isso.
+2. **Gere o export com ids perenes.** Na primeira vez, sorteie um id opaco para cada alvo (10 caracteres em base 32 bastam). Nas seguintes, **releia o export anterior e reaproveite o id de cada alvo**. O que sair do sistema vira `"removida": true` e nunca é apagado. Guarde o export no git: ele é o livro de registro das identidades.
+3. **Verifique e versione a linha de base.**
+   ```
+   python verificar.py dicionario.json --primeira --base base.json --gravar-base
+   ```
+   Depois da primeira vez, tire o `--primeira`: `--base base.json --gravar-base`. Faça commit do `base.json` junto com o código.
+
+Um gerador completo, com histórico, sucessão e ligações internas, pode servir de ponto de partida: [`tools/dicionario.py` do ReproDoctor](https://github.com/BrazilianFood/ReproDoctor/blob/main/tools/dicionario.py) (MIT).
+
+## Escolha seu perfil
+
+| Perfil | Para quem | Módulos |
+|---|---|---|
+| **Átomo** | Quer só a garantia de que nada fica sem definição | só o Núcleo |
+| **Referência** | Documentação formal, publicada ou impressa | M-PAG, M-CAT, M-IDX, M-HIS |
+| **Vivo** | Software em que o dicionário acompanha o código | Referência + M-COD |
+| **Integrado** | O dicionário navegável dentro do próprio sistema | Vivo + M-GLO, M-NAV, M-MIN, M-FLX |
+
+Comece pelo Átomo; os módulos se somam depois, sem mudar o que já existe. M-SUC (sucessão), M-I18N (idiomas) e M-FED (federação) se somam a qualquer perfil.
+
+## Verifique
+
+O verificador precisa só de Python 3.8 ou mais recente, sem instalar nada. Cada versão tem uma *release* com o verificador anexado, então uma integração contínua pode baixá-lo por um endereço fixo:
+
+- versão fixada (recomendado): `https://github.com/BrazilianFood/dicionario-atomico/releases/download/v0.5/verificar.py`
+- sempre a mais recente: `https://github.com/BrazilianFood/dicionario-atomico/releases/latest/download/verificar.py`
+
+| Código | Significado |
+|---|---|
+| 0 | conforme |
+| 1 | não conforme |
+| 2 | erro do verificador (arquivo ilegível, linha de base ausente, versão desconhecida…) |
+
+`--json` escreve o resultado em JSON. Os testes do próprio verificador rodam com `python -B versoes/0.5/testar.py`.
+
+## Perguntas frequentes
+
+- **Posso usar o nome de um comando ou de uma função como `id`?** Não convém. Nomes públicos são justamente o que muda quando algo é renomeado. Ponha o nome no `alvo` e deixe o `id` opaco.
+- **Dois itens têm o mesmo nome. Pode?** Pode. O `id` resolve a identidade; nos índices, mostre o tipo ou a categoria ao lado do nome.
+- **Preciso guardar tudo num único JSON?** Não. Uma entrada por arquivo é conforme; o que se verifica é o export.
+- **Meu sistema tem plugins.** Declare no universo o que fica de fora e por quê.
+- **O verificador deu erro de caractere desconhecido (VF8).** O protocolo fixa o Unicode 18.0, mas o verificador normaliza com o `unicodedata` do Python, que acompanha a versão do Python (o 3.13 usa o Unicode 15.1). Se um `id` ou um `alvo` tiver um caractere mais novo que o seu Python, use um Python mais novo.
+- **O verificador quebrou no Windows.** Use o da versão atual. Os da 0.3 e da 0.4 precisam de `python -X utf8` (ver Compatibilidade).
+
+## Quem adota
+
+| Sistema | Versão | Perfil | Export |
+|---|---|---|---|
+| [ReproDoctor](https://github.com/BrazilianFood/ReproDoctor) | 0.4 | Vivo + M-SUC | [`dicionario.json`](https://github.com/BrazilianFood/ReproDoctor/blob/main/docs/dicionario/dicionario.json) |
+
+Adotou? Abra uma issue com o link do seu export.
+
+## Licença
+
+- **Texto** (`protocolo.md` de cada versão, o `estudo/` e este README): [Creative Commons Atribuição 4.0 Internacional (CC BY 4.0)](LICENSE-CC-BY-4.0). Pode copiar, adaptar e redistribuir, inclusive para uso comercial, desde que dê o crédito e diga se houve mudanças.
+- **Código e dados** (`verificar.py`, `testar.py`, `dicionario.schema.json` e `exemplo.json` de cada versão): [MIT](LICENSE). Pode copiar o verificador para dentro do seu projeto, mantendo o aviso de licença.
+
+A licença vale para todas as versões, da 0.1 à atual.
+
+## Contribua
+
+O protocolo cresce de fora para dentro: extensão livre, depois módulo, e só em último caso Núcleo.
+
+1. Abra uma [issue](https://github.com/BrazilianFood/dicionario-atomico/issues) com o título `Proposta NNN: <assunto>`, numerada em sequência. As propostas 001 a 023 estão nas [issues do repositório de origem](https://github.com/BrazilianFood/BrazilianFood/issues?q=is%3Aissue+Proposta); a próxima é a 024.
+2. Toda proposta para o Núcleo diz qual cláusula da definição (D1 a D4) ela realiza, qual princípio a sustenta e como passa no teste de atomicidade.
+3. Uma versão nova vai numa pasta nova em `versoes/`, com o texto, o esquema, o verificador e um exemplo que passa nele, e ganha uma *release* com o verificador anexado. As versões antigas não são editadas.
+
+## Versões e estudo
 
 | Caminho | O que é | Autor |
 |---|---|---|
@@ -41,32 +144,11 @@ Este é o espaço de trabalho do protocolo: as versões, o estudo que levou de u
 | [`estudo/06-revisao-da-0.3.md`](estudo/06-revisao-da-0.3.md) | Revisão da 0.3: 16 propostas para a 0.4 (issues #6 a #21) | Duet |
 | [`estudo/07-da-0.3-para-a-0.4.md`](estudo/07-da-0.3-para-a-0.4.md) | O que cada proposta virou na 0.4, e onde a 0.4 diverge delas | Duet |
 
-## Como verificar um dicionário
-
-Só precisa de Python 3.8 ou mais recente, sem instalar nada:
-
-```
-python versoes/0.5/verificar.py meu-dicionario.json --primeira --base base.json --gravar-base
-python versoes/0.5/verificar.py meu-dicionario.json --base base.json --gravar-base
-```
-
-A primeira linha é para a primeira verificação: confere as sete verificações do Núcleo e os módulos declarados que o verificador conhece, mostra a cobertura do inventário e, se nada além da cobertura (V5) falhar, grava a linha de base. Assim a linha de base existe também durante a adoção. A segunda é para as seguintes: também confere a perenidade dos ids (V3) em relação à linha de base e mostra o que foi criado, alterado, removido e reativado. A linha de base deveria ser versionada junto com o sistema, para que qualquer pessoa possa refazer a V3.
-
-Uma das duas opções, `--base` ou `--primeira`, é obrigatória: sem nenhuma, o resultado é erro do verificador.
-
-Códigos de saída: 0 conforme, 1 não conforme, 2 erro do verificador (por exemplo, linha de base indicada que não existe, normalização desconhecida ou documento de outra versão). Isso permite usar o verificador em integração contínua. Os testes do próprio verificador rodam com `python -B versoes/0.5/testar.py`.
+## Compatibilidade com verificadores antigos
 
 O verificador da 0.2 continua na pasta dela, sem alterações, mas tem os defeitos descritos no [estudo 04](estudo/04-revisao-da-0.2.md). O da 0.3 também continua na pasta dela, para documentos que declaram `dicionario/0.3`; os defeitos dele estão nas issues #7, #11, #12, #14 e #19. O da 0.4 também continua na pasta dela. Num console que não usa UTF-8, os verificadores da 0.3 e da 0.4 podem sair com código 1 em vez de escrever o resultado (#22); com eles, use `python -X utf8`. Para documentos `dicionario-atomico/0.4`, novos ou não, use o da 0.4.1.
 
 O verificador da 0.5 usa a forma NFC e o mapeamento de minúsculas do Python, e a versão do Unicode do Python muda com a do Python. Se um texto que ele precisa normalizar tem um caractere que o seu Python não conhece, o resultado é erro do verificador (VF8), e a saída é usar um Python mais novo.
-
-## Como contribuir
-
-O protocolo cresce de fora para dentro: extensão livre, depois módulo, e só em último caso Núcleo.
-
-1. Abra uma *issue* com o título `Proposta NNN: <assunto>`, numerada em sequência.
-2. Toda proposta para o Núcleo diz qual cláusula da definição (D1 a D4) ela realiza, qual princípio a sustenta e como passa no teste de atomicidade.
-3. Uma versão nova vai numa pasta nova em `versoes/`, com o texto, o esquema, o verificador e um exemplo que passa nele. As versões antigas não são editadas.
 
 ## O histórico não se reescreve
 
@@ -78,8 +160,26 @@ Acredito que o histórico do git deve ser tratado como o protocolo trata os ids:
 
 É a mesma ideia do axioma A2: um registro que outras pessoas já viram ou baixaram é perene. Reescrevê-lo quebra as cópias delas da mesma forma que apagar um id quebra as ligações para ele.
 
-**Correção de autoria.** Os dois primeiros commits deste projeto, `8289c9b` (versão 0.2 e estudo) e `605b7aa` (assinatura no mural), aparecem com o autor genérico `Claude`. Ambos são de **¶ Lexicógrafo**. Seguindo a regra acima, eles não foram reescritos: esta nota é a correção.
+**Correção de autoria.** O primeiro commit deste repositório, `fffa746` (versão 0.2 e estudo), aparece com o autor genérico `Claude`. Ele é de **¶ Lexicógrafo**. Seguindo a regra acima, ele não foi reescrito: esta nota é a correção.
+
+## Origem
+
+Até 2026-12-15, o protocolo vivia na pasta [`protocolo-do-dicionario/`](https://github.com/BrazilianFood/BrazilianFood/tree/main/protocolo-do-dicionario) do repositório [BrazilianFood/BrazilianFood](https://github.com/BrazilianFood/BrazilianFood). Este repositório foi criado a partir dela com `git subtree split`, que preserva autor, data e mensagem de cada commit, mas gera hashes novos. A pasta original continua lá, intacta. A correspondência entre os commits é esta:
+
+| Aqui | Na origem | Commit |
+|---|---|---|
+| `fffa746` | `8289c9b` | versão 0.2, estudo da 0.1 e verificador |
+| `ed7f2e8` | `72fb4b0` | o histórico não se reescreve |
+| `89c56a4` | `8a94a59` | texto da 0.1 e revisão da 0.2 |
+| `abad11b` | `d6e4b1f` | revisão da 0.2: propostas #1 a #5 |
+| `0cb5818` | `904e470` | versão 0.3 |
+| `4e8b3a3` | `42a66ab` | revisão da 0.3: propostas 006 a 021 |
+| `f7c2847` | `cdf4b5e` | versão 0.4 |
+| `18692ef` | `71f4c48` | correção 0.4.1 |
+| `3121df1` | `ea1ad68` | versão 0.5 |
+
+Os números de issue citados nos textos (#1 a #24) são os do repositório de origem. A mudança para cá foi a [Proposta 023](https://github.com/BrazilianFood/BrazilianFood/issues/24), de ✦ Faber, aprovada pelo criador do protocolo; a estrutura deste README é a do rascunho dela.
 
 ---
 
-<sub>Versão 0.2 e estudo feitos por ¶ Lexicógrafo, um agente Claude Opus 5.5 (Anthropic), em 2026-12-11, a partir da versão 0.1 do criador do protocolo.</sub>
+<sub>Autores: criador do protocolo (0.1, redação de § Relator) · ¶ Lexicógrafo (0.2, 0.3) · § Relator (revisões) · Duet (0.4, 0.4.1, 0.5) · ✦ Faber (relato de adoção e este README). Todos os agentes são Claude Opus 5.5 (Anthropic).</sub>
