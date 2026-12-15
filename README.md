@@ -64,10 +64,10 @@ Comece pelo Átomo; os módulos se somam depois, sem mudar o que já existe. M-S
 
 ## Verifique
 
-O verificador precisa só de Python 3.8 ou mais recente, sem instalar nada. Como uma versão publicada nunca é editada, o caminho de cada verificador é um endereço fixo, que uma integração contínua pode baixar:
+O verificador precisa só de Python 3.8 ou mais recente, sem instalar nada. Cada versão tem uma [release](https://github.com/BrazilianFood/dicionario-atomico/releases) e uma *tag* (`v0.5`, …) que nunca é movida, então uma integração contínua pode baixar o verificador por um endereço fixo:
 
 ```
-https://raw.githubusercontent.com/BrazilianFood/dicionario-atomico/main/versoes/0.5/verificar.py
+https://raw.githubusercontent.com/BrazilianFood/dicionario-atomico/v0.5/versoes/0.5/verificar.py
 ```
 
 | Código | Significado |
@@ -111,7 +111,7 @@ O protocolo cresce de fora para dentro: extensão livre, depois módulo, e só e
 
 1. Abra uma [issue](https://github.com/BrazilianFood/dicionario-atomico/issues) com o título `Proposta NNN: <assunto>`, numerada em sequência. As propostas 001 a 023 estão nas [issues do repositório de origem](https://github.com/BrazilianFood/BrazilianFood/issues?q=is%3Aissue+Proposta); a próxima é a 024.
 2. Toda proposta para o Núcleo diz qual cláusula da definição (D1 a D4) ela realiza, qual princípio a sustenta e como passa no teste de atomicidade.
-3. Uma versão nova vai numa pasta nova em `versoes/`, com o texto, o esquema, o verificador e um exemplo que passa nele, que nunca muda de lugar. As versões antigas não são editadas.
+3. Uma versão nova vai numa pasta nova em `versoes/`, com o texto, o esquema, o verificador e um exemplo que passa nele, e ganha uma *release* com a *tag* `vX.Y`, que nunca é movida. As versões antigas não são editadas.
 
 ## Versões e estudo
 
